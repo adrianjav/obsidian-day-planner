@@ -28,13 +28,14 @@
 
   const {
     editContext: { editOperation },
+    sTaskEditor,
     workspaceFacade,
   } = getObsidianContext();
 </script>
 
 <Selectable
   onSecondarySelect={(event) =>
-    createTimeBlockMenu({ event, task, workspaceFacade })}
+    createTimeBlockMenu({ event, task, sTaskEditor, workspaceFacade })}
   selectionBlocked={Boolean($editOperation)}
 >
   {#snippet children(selectable)}

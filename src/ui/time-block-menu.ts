@@ -1,16 +1,18 @@
 import { Menu } from "obsidian";
 import { isNotVoid } from "typed-assert";
 
+import type { STaskEditor } from "../service/stask-editor";
+import type { WorkspaceFacade } from "../service/workspace-facade";
 import type { LocalTask } from "../task-types";
-
-import type { WorkspaceFacade } from "src/service/workspace-facade";
+import { addOpenClock } from "../util/props";
 
 export function createTimeBlockMenu(props: {
   event: MouseEvent | TouchEvent;
   task: LocalTask;
+  sTaskEditor: STaskEditor;
   workspaceFacade: WorkspaceFacade;
 }) {
-  const { event, task, workspaceFacade } = props;
+  const { event, task, sTaskEditor, workspaceFacade } = props;
   const { location } = task;
 
   // todo: remove when types are fixed
@@ -31,6 +33,22 @@ export function createTimeBlockMenu(props: {
       .setIcon("file-input")
       .onClick(async () => {
         await workspaceFacade.revealLineInFile(path, line);
+      });
+  });
+
+  menu.addItem((item) => {
+    item
+      .setTitle("Clock in")
+      .setIcon("play")
+      .onClick(async () => {
+        await sTaskEditor.editProps({
+          path,
+          line,
+          editFn: (listPropsForLine) =>
+            listPropsForLine
+              ? addOpenClock(listPropsForLine)
+              : createPropsWithOpenClock(),
+        });
       });
   });
 
